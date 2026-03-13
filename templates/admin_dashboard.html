@@ -1,0 +1,219 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👑 Admin Dashboard - Farmer Marketplace</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header>
+        <h1>👑 Admin Dashboard</h1>
+        <nav>
+            <a href="{% url 'logout' %}">🚪 Logout</a>
+            <a href="{% url 'home' %}">🏠 Home</a>
+        </nav>
+    </header>
+
+    <main>
+        <h2>Analytics Overview 📊</h2>
+
+        <div class="dashboard-grid">
+            <div class="dashboard-card">
+                <h3>👨‍🌾 Total Farmers</h3>
+                <div class="count">{{ farmers|length }}</div>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>👤 Total Buyers</h3>
+                <div class="count">{{ buyers|length }}</div>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>🌾 Total Products</h3>
+                <div class="count">{{ products|length }}</div>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>📦 Total Orders</h3>
+                <div class="count">{{ orders|length }}</div>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>✅ Delivered</h3>
+                <div class="count" style="color: #00b894;">{{ delivered_orders }}</div>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>⏳ Pending</h3>
+                <div class="count" style="color: #f39c12;">{{ pending_orders }}</div>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>❌ Cancelled</h3>
+                <div class="count" style="color: #e74c3c;">{{ cancelled_orders }}</div>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>💰 Total Revenue</h3>
+                <div class="count" style="color: #27ae60;">₹{{ total_revenue }}</div>
+            </div>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message {{ message.tags }}" style="padding: 15px; border-radius: 10px; margin: 20px 0; {% if message.tags == 'success' %}background: #d4edda; color: #155724;{% else %}background: #f8d7da; color: #721c24;{% endif %}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <h2>👨‍🌾 Manage Farmers</h2>
+
+        <div style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 30px; border-radius: 15px; margin-bottom: 30px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+            <h3 style="color: #0984e3; margin-top: 0;">Add New Farmer</h3>
+            <form method="post" action="{% url 'admin_add_farmer' %}">
+                {% csrf_token %}
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <input type="text" name="username" placeholder="👤 Username" required style="padding: 12px; border: 2px solid #74b9ff; border-radius: 10px;">
+                    <input type="email" name="email" placeholder="📧 Email" required style="padding: 12px; border: 2px solid #74b9ff; border-radius: 10px;">
+                    <input type="password" name="password" placeholder="🔒 Password" required style="padding: 12px; border: 2px solid #74b9ff; border-radius: 10px;">
+                    <input type="text" name="phone" placeholder="📱 Phone" required style="padding: 12px; border: 2px solid #74b9ff; border-radius: 10px;">
+                    <input type="text" name="location" placeholder="📍 Location" required style="padding: 12px; border: 2px solid #74b9ff; border-radius: 10px;">
+                    <button type="submit" style="background: linear-gradient(135deg, #00b894 0%, #00cec9 100%); color: white; border: none; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: bold;">✅ Add Farmer</button>
+                </div>
+            </form>
+        </div>
+
+        <h3>Farmers List ({{ farmers|length }})</h3>
+        {% if farmers %}
+            <ul style="list-style: none; padding: 0;">
+                {% for farmer in farmers %}
+                    <li style="background: white; padding: 15px; margin-bottom: 10px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong>{{ farmer.user.username }}</strong> | 📍 {{ farmer.location }} | 📱 {{ farmer.phone }}
+                        </div>
+                        <a href="{% url 'admin_delete_farmer' farmer.id %}" onclick="return confirm('Delete this farmer?')">
+                            <button style="background: #e74c3c; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer;">🗑️ Delete</button>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div style="text-align: center; padding: 40px; background: rgba(232, 245, 233, 0.5); border-radius: 10px; border: 2px dashed #00b894;">
+                <p style="color: #636e72;">No farmers registered yet. Add one to get started!</p>
+            </div>
+        {% endif %}
+
+        <hr style="margin: 40px 0; border: none; border-top: 2px solid #ddd;">
+
+        <h2>👤 Manage Buyers</h2>
+
+        <div style="background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%); padding: 30px; border-radius: 15px; margin-bottom: 30px; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+            <h3 style="color: #0984e3; margin-top: 0;">Add New Buyer</h3>
+            <form method="post" action="{% url 'admin_add_buyer' %}">
+                {% csrf_token %}
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                    <input type="text" name="username" placeholder="👤 Username" required style="padding: 12px; border: 2px solid #74b9ff; border-radius: 10px;">
+                    <input type="email" name="email" placeholder="📧 Email" required style="padding: 12px; border: 2px solid #74b9ff; border-radius: 10px;">
+                    <input type="password" name="password" placeholder="🔒 Password" required style="padding: 12px; border: 2px solid #74b9ff; border-radius: 10px;">
+                    <input type="text" name="phone" placeholder="📱 Phone" required style="padding: 12px; border: 2px solid #74b9ff; border-radius: 10px;">
+                    <input type="text" name="location" placeholder="📍 Location" required style="padding: 12px; border: 2px solid #74b9ff; border-radius: 10px;">
+                    <button type="submit" style="background: linear-gradient(135deg, #0984e3 0%, #74b9ff 100%); color: white; border: none; padding: 12px; border-radius: 10px; cursor: pointer; font-weight: bold;">✅ Add Buyer</button>
+                </div>
+            </form>
+        </div>
+
+        <h3>Buyers List ({{ buyers|length }})</h3>
+        {% if buyers %}
+            <ul style="list-style: none; padding: 0;">
+                {% for buyer in buyers %}
+                    <li style="background: white; padding: 15px; margin-bottom: 10px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong>{{ buyer.user.username }}</strong> | 📍 {{ buyer.location }} | 📱 {{ buyer.phone }}
+                        </div>
+                        <a href="{% url 'admin_delete_buyer' buyer.id %}" onclick="return confirm('Delete this buyer?')">
+                            <button style="background: #e74c3c; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer;">🗑️ Delete</button>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div style="text-align: center; padding: 40px; background: rgba(173, 216, 230, 0.3); border-radius: 10px; border: 2px dashed #0984e3;">
+                <p style="color: #636e72;">No buyers registered yet. Buyers will appear here once they sign up!</p>
+            </div>
+        {% endif %}
+
+        <hr style="margin: 40px 0; border: none; border-top: 2px solid #ddd;">
+
+        <h2>🌾 Products Inventory</h2>
+
+        <h3>Products Listed ({{ products|length }})</h3>
+        {% if products %}
+            <ul style="list-style: none; padding: 0;">
+                {% for product in products %}
+                    <li style="background: white; padding: 15px; margin-bottom: 10px; border-radius: 10px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); display: flex; justify-content: space-between; align-items: center;">
+                        <div>
+                            <strong>{{ product.get_crop_type_display }}</strong> by {{ product.farmer.user.username }} | 📦 {{ product.quantity }} kg | 💰 ₹{{ product.price }}/kg
+                        </div>
+                        <a href="{% url 'admin_delete_product' product.id %}" onclick="return confirm('Delete this product?')">
+                            <button style="background: #e74c3c; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer;">🗑️ Delete</button>
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
+        {% else %}
+            <div style="text-align: center; padding: 40px; background: rgba(255, 193, 7, 0.2); border-radius: 10px; border: 2px dashed #f39c12;">
+                <p style="color: #636e72;">No products listed yet. Farmers will add products once they register!</p>
+            </div>
+        {% endif %}
+
+        <hr style="margin: 40px 0; border: none; border-top: 2px solid #ddd;">
+
+        <h2>📦 Order Overview</h2>
+        <p style="color: #636e72; background: #f8f9fa; padding: 15px; border-radius: 10px; border-left: 4px solid #00b894;">
+            <strong>📋 Note:</strong> Order management is now handled exclusively by farmers. 
+            Farmers receive notifications when buyers place orders and can manage order status (accept, ship, deliver, cancel) from their dashboard.
+        </p>
+
+        <h3>All Orders ({{ orders|length }})</h3>
+        {% if orders %}
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                    <thead>
+                        <tr style="background: linear-gradient(135deg, #0984e3 0%, #00b894 100%); color: white;">
+                            <th style="padding: 15px; text-align: left;">🌾 Product</th>
+                            <th style="padding: 15px; text-align: left;">👤 Buyer</th>
+                            <th style="padding: 15px; text-align: left;">👨‍🌾 Farmer</th>
+                            <th style="padding: 15px; text-align: left;">💰 Total</th>
+                            <th style="padding: 15px; text-align: left;">📊 Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                            <tr style="border-bottom: 1px solid #ddd;">
+                                <td style="padding: 15px;">{{ order.product.get_crop_type_display }}</td>
+                                <td style="padding: 15px;">{{ order.buyer.user.username }}</td>
+                                <td style="padding: 15px;">{{ order.product.farmer.user.username }}</td>
+                                <td style="padding: 15px; font-weight: bold; color: #00b894;">₹{{ order.total_price }}</td>
+                                <td style="padding: 15px;">
+                                    <span class="status-badge status-{{ order.status }}" style="padding: 8px 12px; border-radius: 20px; font-weight: bold;">{{ order.get_status_display }}</span>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 40px; background: rgba(144, 202, 249, 0.2); border-radius: 10px; border: 2px dashed #74b9ff;">
+                <p style="color: #636e72;">No orders received yet. Start promoting the marketplace!</p>
+            </div>
+        {% endif %}
+
+        <div style="text-align: center; margin-top: 40px;">
+            <a href="{% url 'home' %}">🏠 Back to Home</a>
+        </div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,72 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👑 Admin Login - Farmer Marketplace</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .admin-login {
+            max-width: 500px;
+            margin: 50px auto;
+            padding: 40px;
+            background: rgba(255,255,255,0.98);
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.15);
+        }
+        .admin-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .admin-header h1 {
+            color: #e74c3c;
+            font-size: 2.5em;
+        }
+        .admin-form {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+    </style>
+</head>
+<body class="auth-page">
+    <div class="admin-login">
+        <div class="admin-header">
+            <h1>👑 Admin Panel</h1>
+            <p>Farmer Marketplace Administration</p>
+        </div>
+
+        <div class="admin-form">
+            {% if form.errors %}
+                <div style="color: #e74c3c; text-align: center; margin-bottom: 20px;">
+                    <strong>⚠️ Invalid credentials. Please try again.</strong>
+                </div>
+            {% endif %}
+
+            <form method="post">
+                {% csrf_token %}
+
+                <div style="margin-bottom: 20px;">
+                    <label for="id_username" style="display: block; margin-bottom: 8px; font-weight: bold; color: #0984e3;">👤 Username:</label>
+                    <input type="text" name="username" id="id_username" required style="width: 100%; padding: 12px; border: 2px solid #74b9ff; border-radius: 10px; font-size: 16px;">
+                </div>
+
+                <div style="margin-bottom: 20px;">
+                    <label for="id_password" style="display: block; margin-bottom: 8px; font-weight: bold; color: #0984e3;">🔒 Password:</label>
+                    <input type="password" name="password" id="id_password" required style="width: 100%; padding: 12px; border: 2px solid #74b9ff; border-radius: 10px; font-size: 16px;">
+                </div>
+
+                <button type="submit" style="width: 100%; padding: 15px; background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%); color: white; border: none; border-radius: 10px; font-size: 1.2em; cursor: pointer; transition: all 0.3s ease;">
+                    🚀 Admin Login
+                </button>
+            </form>
+        </div>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="{% url 'home' %}" style="color: #0984e3; text-decoration: none;">🏠 Back to Home</a>
+        </div>
+    </div>
+</body>
+</html>

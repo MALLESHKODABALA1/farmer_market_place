@@ -1,0 +1,419 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>👨‍🌾 Farmer Dashboard - Farmer Marketplace</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header>
+        <h1>👨‍🌾 Farmer Dashboard</h1>
+        <nav>
+            <a href="{% url 'logout' %}">🚪 Logout</a>
+            <a href="{% url 'add_product' %}">➕ Add Product</a>
+            <a href="{% url 'product_list' %}">📋 My Products</a>
+            <a href="{% url 'order_list' %}">📦 All Orders</a>
+        </nav>
+    </header>
+
+    <main>
+        <h2>Welcome back, {{ user.username }}! 🌾</h2>
+
+        <div class="dashboard-grid">
+            <div class="dashboard-card">
+                <h3>📊 My Products</h3>
+                <div class="count">{{ products|length }}</div>
+                <p>Active listings</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>📦 Total Orders</h3>
+                <div class="count">{{ orders|length }}</div>
+                <p>Customer orders</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>💰 Revenue</h3>
+                <div class="count">₹{{ total_revenue }}</div>
+                <p>Total earnings</p>
+            </div>
+        </div>
+
+        <h2>My Products 🥕</h2>
+        {% if products %}
+            <div class="dashboard-grid">
+                {% for product in products %}
+                    <div class="product-card">
+                        <h3>{{ product.get_crop_type_display }}</h3>
+                        <div class="crop-image-container">
+                            {% if product.crop_type == 'rice' %}
+                                <div class="crop-image rice-bg">🌾</div>
+                            {% elif product.crop_type == 'wheat' %}
+                                <div class="crop-image wheat-bg">🌾</div>
+                            {% elif product.crop_type == 'corn' %}
+                                <div class="crop-image corn-bg">🌽</div>
+                            {% elif product.crop_type == 'tomato' %}
+                                <div class="crop-image tomato-bg">🍅</div>
+                            {% elif product.crop_type == 'potato' %}
+                                <div class="crop-image potato-bg">🥔</div>
+                            {% elif product.crop_type == 'onion' %}
+                                <div class="crop-image onion-bg">🧅</div>
+                            {% elif product.crop_type == 'carrot' %}
+                                <div class="crop-image carrot-bg">🥕</div>
+                            {% elif product.crop_type == 'cabbage' %}
+                                <div class="crop-image cabbage-bg">🥬</div>
+                            {% elif product.crop_type == 'spinach' %}
+                                <div class="crop-image spinach-bg">🥬</div>
+                            {% elif product.crop_type == 'lettuce' %}
+                                <div class="crop-image lettuce-bg">🥬</div>
+                            {% elif product.crop_type == 'broccoli' %}
+                                <div class="crop-image broccoli-bg">🥦</div>
+                            {% elif product.crop_type == 'cauliflower' %}
+                                <div class="crop-image cauliflower-bg">🥦</div>
+                            {% elif product.crop_type == 'peas' %}
+                                <div class="crop-image peas-bg">🟢</div>
+                            {% elif product.crop_type == 'beans' %}
+                                <div class="crop-image beans-bg">🟢</div>
+                            {% elif product.crop_type == 'eggplant' %}
+                                <div class="crop-image eggplant-bg">🍆</div>
+                            {% elif product.crop_type == 'cucumber' %}
+                                <div class="crop-image cucumber-bg">🥒</div>
+                            {% elif product.crop_type == 'pepper' %}
+                                <div class="crop-image pepper-bg">🌶️</div>
+                            {% elif product.crop_type == 'garlic' %}
+                                <div class="crop-image garlic-bg">🧄</div>
+                            {% elif product.crop_type == 'ginger' %}
+                                <div class="crop-image ginger-bg">🟤</div>
+                            {% elif product.crop_type == 'mango' %}
+                                <div class="crop-image mango-bg">🥭</div>
+                            {% elif product.crop_type == 'banana' %}
+                                <div class="crop-image banana-bg">🍌</div>
+                            {% elif product.crop_type == 'apple' %}
+                                <div class="crop-image apple-bg">🍎</div>
+                            {% elif product.crop_type == 'orange' %}
+                                <div class="crop-image orange-bg">🍊</div>
+                            {% elif product.crop_type == 'grapes' %}
+                                <div class="crop-image grapes-bg">🍇</div>
+                            {% elif product.crop_type == 'strawberry' %}
+                                <div class="crop-image strawberry-bg">🍓</div>
+                            {% else %}
+                                <div class="crop-image default-bg">🌱</div>
+                            {% endif %}
+                        </div>
+                        <p><strong>Price:</strong> <span class="price-tag">₹{{ product.price }}/kg</span></p>
+                        <p><strong>Available:</strong> {{ product.quantity }} kg</p>
+                        <p><strong>Harvest Date:</strong> {{ product.harvest_date }}</p>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 50px; background: rgba(255,255,255,0.9); border-radius: 15px;">
+                <h3 style="color: #636e72;">🌱 No products listed yet</h3>
+                <p>Start selling by adding your first product!</p>
+                <a href="{% url 'add_product' %}">
+                    <button style="font-size: 1.2em; padding: 15px 30px;">➕ Add Your First Product</button>
+                </a>
+            </div>
+        {% endif %}
+
+        <h2>Customer Orders 📋</h2>
+        {% if orders %}
+            {% for order in orders %}
+                <div class="order-card">
+                    <div class="order-header">
+                        <div class="order-info">
+                            <h3>{{ order.product.get_crop_type_display }} - {{ order.quantity }} kg</h3>
+                            <p class="order-details">
+                                <strong>Buyer:</strong> {{ order.buyer.user.username }} | 
+                                <strong>Ordered:</strong> {{ order.order_date|date:"d M Y, H:i" }} |
+                                <strong>Total:</strong> ₹{{ order.total_price }}
+                            </p>
+                        </div>
+                        <div class="order-status">
+                            <span class="status-badge status-{{ order.status }} {{ order.status }}-badge">
+                                {{ order.get_status_display }}
+                            </span>
+                            {% if order.status == 'placed' %}
+                                <span class="new-order-badge">🔔 NEW</span>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="order-actions">
+                        <form method="post" action="{% url 'update_order_status' order.id %}" class="status-form">
+                            {% csrf_token %}
+                            <div class="action-buttons">
+                                {% if order.status == 'placed' %}
+                                    <button type="submit" name="status" value="accepted" class="btn btn-accept">
+                                        ✅ Accept Order
+                                    </button>
+                                    <button type="submit" name="status" value="cancelled" class="btn btn-cancel">
+                                        ❌ Cancel Order
+                                    </button>
+                                {% elif order.status == 'accepted' %}
+                                    <button type="submit" name="status" value="shipped" class="btn btn-ship">
+                                        🚚 Ship Order
+                                    </button>
+                                    <button type="submit" name="status" value="cancelled" class="btn btn-cancel">
+                                        ❌ Cancel Order
+                                    </button>
+                                {% elif order.status == 'shipped' %}
+                                    <button type="submit" name="status" value="delivered" class="btn btn-deliver">
+                                        ✅ Mark as Delivered
+                                    </button>
+                                    <button type="submit" name="status" value="cancelled" class="btn btn-cancel">
+                                        ❌ Cancel Order
+                                    </button>
+                                {% elif order.status == 'delivered' %}
+                                    <div class="completed-info">
+                                        ✅ Order completed successfully
+                                    </div>
+                                {% elif order.status == 'cancelled' %}
+                                    <div class="cancelled-info">
+                                        ❌ Order was cancelled
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            {% endfor %}
+        {% else %}
+            <div style="text-align: center; padding: 30px; background: rgba(255,255,255,0.9); border-radius: 15px;">
+                <h3 style="color: #636e72;">📦 No orders yet</h3>
+                <p>Your orders will appear here once customers start buying your products!</p>
+            </div>
+        {% endif %}
+
+        <div style="text-align: center; margin-top: 40px;">
+            <a href="{% url 'home' %}">🏠 Back to Home</a>
+        </div>
+    </main>
+
+    <style>
+        .crop-image-container {
+            position: relative;
+            height: 120px;
+            overflow: hidden;
+            margin: 10px 0;
+        }
+        
+        .crop-image {
+            width: 100%;
+            height: 100px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            border-radius: 10px;
+        }
+        
+        /* Crop-specific backgrounds */
+        .rice-bg { background: linear-gradient(135deg, #f4e4c1 0%, #e8d4a0 100%); }
+        .wheat-bg { background: linear-gradient(135deg, #f4e4c1 0%, #d4a574 100%); }
+        .corn-bg { background: linear-gradient(135deg, #ffd700 0%, #ffb347 100%); }
+        .tomato-bg { background: linear-gradient(135deg, #ff6b6b 0%, #ee5a24 100%); }
+        .potato-bg { background: linear-gradient(135deg, #d4a574 0%, #b8935f 100%); }
+        .onion-bg { background: linear-gradient(135deg, #f4e4c1 0%, #e8d4a0 100%); }
+        .carrot-bg { background: linear-gradient(135deg, #ff7f50 0%, #ff6347 100%); }
+        .cabbage-bg { background: linear-gradient(135deg, #90ee90 0%, #7cb342 100%); }
+        .spinach-bg { background: linear-gradient(135deg, #90ee90 0%, #689f38 100%); }
+        .lettuce-bg { background: linear-gradient(135deg, #adff2f 0%, #7cb342 100%); }
+        .broccoli-bg { background: linear-gradient(135deg, #90ee90 0%, #558b2f 100%); }
+        .cauliflower-bg { background: linear-gradient(135deg, #f5f5dc 0%, #e8e8d0 100%); }
+        .peas-bg { background: linear-gradient(135deg, #90ee90 0%, #689f38 100%); }
+        .beans-bg { background: linear-gradient(135deg, #90ee90 0%, #558b2f 100%); }
+        .eggplant-bg { background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%); }
+        .cucumber-bg { background: linear-gradient(135deg, #90ee90 0%, #7cb342 100%); }
+        .pepper-bg { background: linear-gradient(135deg, #ff6347 0%, #dc143c 100%); }
+        .garlic-bg { background: linear-gradient(135deg, #f4e4c1 0%, #e8d4a0 100%); }
+        .ginger-bg { background: linear-gradient(135deg, #d4a574 0%, #b8935f 100%); }
+        .mango-bg { background: linear-gradient(135deg, #ffb347 0%, #ff8c00 100%); }
+        .banana-bg { background: linear-gradient(135deg, #ffe135 0%, #ffd700 100%); }
+        .apple-bg { background: linear-gradient(135deg, #ff6b6b 0%, #dc143c 100%); }
+        .orange-bg { background: linear-gradient(135deg, #ffa500 0%, #ff8c00 100%); }
+        .grapes-bg { background: linear-gradient(135deg, #9b59b6 0%, #8e44ad 100%); }
+        .strawberry-bg { background: linear-gradient(135deg, #ff6b6b 0%, #ff1744 100%); }
+        .default-bg { background: linear-gradient(135deg, #90ee90 0%, #689f38 100%); }
+        
+        .order-card {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-left: 5px solid #00b894;
+            transition: all 0.3s ease;
+        }
+        
+        .order-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .order-info h3 {
+            margin: 0 0 10px 0;
+            color: #2d3436;
+            font-size: 1.3em;
+        }
+        
+        .order-details {
+            color: #636e72;
+            margin: 0;
+            font-size: 0.9em;
+        }
+        
+        .order-status {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 5px;
+        }
+        
+        .status-badge {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.8em;
+            text-transform: uppercase;
+        }
+        
+        .placed-badge {
+            background: #74b9ff;
+            color: white;
+        }
+        
+        .accepted-badge {
+            background: #00b894;
+            color: white;
+        }
+        
+        .shipped-badge {
+            background: #fdcb6e;
+            color: #2d3436;
+        }
+        
+        .delivered-badge {
+            background: #55a3ff;
+            color: white;
+        }
+        
+        .cancelled-badge {
+            background: #ff7675;
+            color: white;
+        }
+        
+        .new-order-badge {
+            background: #ff6b6b;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 10px;
+            font-size: 0.7em;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+        
+        .order-actions {
+            border-top: 1px solid #e0e0e0;
+            padding-top: 15px;
+        }
+        
+        .status-form {
+            margin: 0;
+        }
+        
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 0.9em;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        
+        .btn-accept {
+            background: linear-gradient(135deg, #00b894 0%, #00cec9 100%);
+            color: white;
+        }
+        
+        .btn-ship {
+            background: linear-gradient(135deg, #fdcb6e 0%, #f39c12 100%);
+            color: #2d3436;
+        }
+        
+        .btn-deliver {
+            background: linear-gradient(135deg, #55a3ff 0%, #0984e3 100%);
+            color: white;
+        }
+        
+        .btn-cancel {
+            background: linear-gradient(135deg, #ff7675 0%, #d63031 100%);
+            color: white;
+        }
+        
+        .completed-info {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        
+        .cancelled-info {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px 15px;
+            border-radius: 8px;
+            font-weight: bold;
+        }
+        
+        @media (max-width: 768px) {
+            .order-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .order-status {
+                align-items: flex-start;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</body>
+</html>

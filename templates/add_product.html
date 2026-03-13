@@ -1,0 +1,61 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>➕ Add Product - Farmer Marketplace</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header>
+        <h1>🌾 Add New Product</h1>
+        <nav>
+            <a href="{% url 'logout' %}">🚪 Logout</a>
+            <a href="{% url 'farmer_dashboard' %}">👨‍🌾 My Dashboard</a>
+            <a href="{% url 'product_list' %}">📋 My Products</a>
+        </nav>
+    </header>
+
+    <main>
+        <h2>List Your Fresh Produce 🥕</h2>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <h3 style="color: #0984e3; text-align: center;">Product Details</h3>
+
+            <div class="form-group">
+                <label for="{{ form.crop_type.id_for_label }}">🌾 Select Crop Type:</label>
+                {{ form.crop_type }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.quantity.id_for_label }}">📦 Available Quantity (in kg):</label>
+                {{ form.quantity }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.price.id_for_label }}">💰 Price per kg (₹):</label>
+                {{ form.price }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.harvest_date.id_for_label }}">📅 Harvest Date:</label>
+                {{ form.harvest_date }}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.description.id_for_label }}">📝 Description:</label>
+                {{ form.description }}
+            </div>
+
+            <button type="submit" style="width: 100%; font-size: 1.2em;">🚀 List Product</button>
+        </form>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <a href="{% url 'product_list' %}">📋 Back to My Products</a>
+        </div>
+    </main>
+</body>
+</html>

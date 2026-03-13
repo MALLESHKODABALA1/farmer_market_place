@@ -1,0 +1,87 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌱 Register as {{ role|title }} - Farmer Marketplace</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="auth-page">
+    <header>
+        <h1>🌱 Join Farmer Marketplace</h1>
+        <p>Register as a {{ role|title }} and start your journey! 🚀</p>
+    </header>
+
+    <main>
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message {{ message.tags }}" style="padding: 15px; border-radius: 10px; margin-bottom: 20px; {% if message.tags == 'success' %}background: #d4edda; color: #155724; border: 1px solid #c3e6cb;{% elif message.tags == 'error' %}background: #f8d7da; color: #721c24; border: 1px solid #f5c6cb;{% else %}background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb;{% endif %}">
+                    <strong>{% if message.tags == 'success' %}✅{% elif message.tags == 'error' %}❌{% else %}ℹ️{% endif %}</strong> {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <h2>Create Your {{ role|title }} Account</h2>
+
+        <form method="post">
+            {% csrf_token %}
+
+            <h3 style="color: #0984e3; text-align: center;">
+                {% if role == 'farmer' %}🌾{% else %}🛒{% endif %}
+                {{ role|title }} Registration
+            </h3>
+
+            <div class="form-group">
+                <label for="username" style="display: block; margin-bottom: 8px; font-weight: bold; color: #0984e3;">👤 Username:</label>
+                <input type="text" id="username" name="username" placeholder="Choose a unique username" required style="width: 100%; padding: 12px; border: 2px solid #74b9ff; border-radius: 10px; font-size: 16px;">
+            </div>
+
+            <div class="form-group">
+                <label for="email" style="display: block; margin-bottom: 8px; font-weight: bold; color: #0984e3;">📧 Email:</label>
+                <input type="email" id="email" name="email" placeholder="Your email address" required style="width: 100%; padding: 12px; border: 2px solid #74b9ff; border-radius: 10px; font-size: 16px;">
+            </div>
+
+            <div class="form-group">
+                <label for="password" style="display: block; margin-bottom: 8px; font-weight: bold; color: #0984e3;">🔒 Password:</label>
+                <input type="password" id="password" name="password" placeholder="Create a strong password" required style="width: 100%; padding: 12px; border: 2px solid #74b9ff; border-radius: 10px; font-size: 16px;">
+            </div>
+
+            <div class="form-group">
+                <label for="password_confirm" style="display: block; margin-bottom: 8px; font-weight: bold; color: #0984e3;">🔒 Confirm Password:</label>
+                <input type="password" id="password_confirm" name="password_confirm" placeholder="Confirm your password" required style="width: 100%; padding: 12px; border: 2px solid #74b9ff; border-radius: 10px; font-size: 16px;">
+            </div>
+
+            <div class="form-group">
+                <label for="phone" style="display: block; margin-bottom: 8px; font-weight: bold; color: #0984e3;">📱 Phone:</label>
+                <input type="text" id="phone" name="phone" placeholder="Your contact number" required style="width: 100%; padding: 12px; border: 2px solid #74b9ff; border-radius: 10px; font-size: 16px;">
+            </div>
+
+            <div class="form-group">
+                <label for="location" style="display: block; margin-bottom: 8px; font-weight: bold; color: #0984e3;">📍 Location:</label>
+                <input type="text" id="location" name="location" placeholder="City or area" required style="width: 100%; padding: 12px; border: 2px solid #74b9ff; border-radius: 10px; font-size: 16px;">
+            </div>
+
+            {% if form.non_field_errors %}
+                <div style="background: #f8d7da; color: #721c24; padding: 15px; border-radius: 10px; margin-bottom: 20px;">
+                    {% for error in form.non_field_errors %}
+                        <p>❌ {{ error }}</p>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            <button type="submit" style="width: 100%; padding: 15px; font-size: 1.2em; background: linear-gradient(135deg, #00b894 0%, #00cec9 100%); color: white; border: none; border-radius: 10px; cursor: pointer; font-weight: bold; transition: all 0.3s ease;">🎉 Create Account</button>
+        </form>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <p style="color: #636e72;">Already have an account?</p>
+            <a href="{% url 'login' %}">🔐 Sign In</a>
+        </div>
+
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="{% url 'home' %}">🏠 Back to Home</a>
+        </div>
+    </main>
+</body>
+</html>

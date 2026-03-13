@@ -1,0 +1,47 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🔐 Login - Farmer Marketplace</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body class="auth-page">
+    <header>
+        <h1>🔐 Login to Farmer Marketplace</h1>
+    </header>
+
+    <main>
+        <h2>Welcome Back! 👋</h2>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <h3 style="color: #0984e3; text-align: center;">Please sign in to your account</h3>
+
+            <input type="text" name="username" placeholder="👤 Username" required>
+
+            <input type="password" name="password" placeholder="🔒 Password" required>
+
+            <button type="submit" style="width: 100%;">🚀 Sign In</button>
+        </form>
+
+        <div style="text-align: center; margin-top: 30px;">
+            <p style="color: #636e72;">Don't have an account?</p>
+            <a href="{% url 'farmer_register' %}" style="margin-right: 20px;">🌾 Register as Farmer</a>
+            <a href="{% url 'buyer_register' %}">🛒 Register as Buyer</a>
+        </div>
+
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="{% url 'home' %}">🏠 Back to Home</a>
+        </div>
+    </main>
+</body>
+</html>

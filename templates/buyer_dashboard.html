@@ -1,0 +1,107 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🛒 Buyer Dashboard - Farmer Marketplace</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header>
+        <h1>🛒 Buyer Dashboard</h1>
+        <nav>
+            <a href="{% url 'logout' %}">🚪 Logout</a>
+            <a href="{% url 'product_list' %}">🛍️ Browse Products</a>
+            <a href="{% url 'home' %}">🏠 Home</a>
+        </nav>
+    </header>
+
+    <main>
+        <h2>Welcome, {{ user.username }}! 👋</h2>
+
+        <div class="dashboard-grid">
+            <div class="dashboard-card">
+                <h3>📦 Total Orders</h3>
+                <div class="count">{{ orders|length }}</div>
+                <p>Orders placed</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>✅ Delivered</h3>
+                <div class="count">{{ delivered_orders }}</div>
+                <p>Completed orders</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>⏳ Pending</h3>
+                <div class="count">{{ pending_orders }}</div>
+                <p>In progress</p>
+            </div>
+
+            <div class="dashboard-card">
+                <h3>💰 Total Spent</h3>
+                <div class="count">₹{{ total_spent }}</div>
+                <p>All purchases</p>
+            </div>
+        </div>
+
+        <h2>My Orders 📋</h2>
+
+        {% if orders %}
+            <div style="overflow-x: auto;">
+                <table style="width: 100%; border-collapse: collapse; background: white; border-radius: 10px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1);">
+                    <thead>
+                        <tr style="background: linear-gradient(135deg, #0984e3 0%, #00b894 100%); color: white;">
+                            <th style="padding: 15px; text-align: left;">🌾 Crop</th>
+                            <th style="padding: 15px; text-align: left;">📦 Quantity</th>
+                            <th style="padding: 15px; text-align: left;">💰 Total Price</th>
+                            <th style="padding: 15px; text-align: left;">📅 Order Date</th>
+                            <th style="padding: 15px; text-align: left;">📊 Status</th>
+                            <th style="padding: 15px; text-align: left;">⭐ Review</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for order in orders %}
+                            <tr style="border-bottom: 1px solid #ddd; transition: background 0.3s ease;" onmouseover="this.style.background='#f8f9fa';" onmouseout="this.style.background='white';">
+                                <td style="padding: 15px;">{{ order.product.get_crop_type_display }}</td>
+                                <td style="padding: 15px;">{{ order.quantity }} kg</td>
+                                <td style="padding: 15px; font-weight: bold; color: #0984e3;">₹{{ order.total_price }}</td>
+                                <td style="padding: 15px;">{{ order.order_date|date:"d M Y" }}</td>
+                                <td style="padding: 15px;">
+                                    <span class="status-badge status-{{ order.status }}" style="padding: 8px 15px; border-radius: 20px; font-weight: bold;">
+                                        {{ order.get_status_display }}
+                                    </span>
+                                </td>
+                                <td style="padding: 15px;">
+                                    {% if order.status == 'delivered' %}
+                                        <a href="{% url 'add_review' order.id %}">
+                                            <button style="background: #f39c12; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer;">Add Review ⭐</button>
+                                        </a>
+                                    {% else %}
+                                        <span style="color: #bdc3c7;">N/A</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div style="text-align: center; padding: 80px 40px; background: linear-gradient(135deg, rgba(74, 185, 255, 0.1) 0%, rgba(0, 184, 148, 0.1) 100%); border-radius: 15px; border: 2px dashed #74b9ff;">
+                <h3 style="color: #0984e3; font-size: 2em; margin-bottom: 15px;">🛒 No Orders Yet</h3>
+                <p style="color: #636e72; font-size: 1.1em; margin-bottom: 25px;">You haven't placed any orders. Start exploring fresh farm produce!</p>
+                <a href="{% url 'product_list' %}">
+                    <button style="background: linear-gradient(135deg, #0984e3 0%, #00b894 100%); color: white; border: none; padding: 15px 40px; border-radius: 10px; font-size: 1.1em; cursor: pointer; transition: all 0.3s ease;">
+                        🛍️ Browse Products Now
+                    </button>
+                </a>
+            </div>
+        {% endif %}
+
+        <div style="text-align: center; margin-top: 40px;">
+            <a href="{% url 'home' %}">🏠 Back to Home</a>
+        </div>
+    </main>
+</body>
+</html>
